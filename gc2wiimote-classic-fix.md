@@ -1,15 +1,15 @@
 # Correção do Classic Controller no GC2Wiimote (RVLoader v2.1) — patch binário
 
 ## Resultado
-`bt-classic-fix.bin` — bt.bin da v2.1 com o modo Classic Controller
-implementado por patch binário. Validado por emulação (Unicorn, Thumb
-big-endian) executando o construtor de relatório real do módulo com a cave
-nova; **não testado em Wii físico**. O arquivo cresce 512 bytes
-(23980 → 24492) porque não havia code cave livre no segmento de texto;
-todos os endereços virtuais originais são preservados.
+`bt-classic-fix.bin` is the patched v2.1 module with Classic Controller
+support. The module's report builder was tested in Unicorn (big-endian
+Thumb), and the Build B Plus/HOME fix was confirmed in Brawl on a real Wii.
+The file grows by 512 bytes (23980 to 24492) because the text segment had
+no spare code cave. All original virtual addresses are preserved.
 
 - Original: SHA-256 `1e8c732777859d35a6793c565befc0f10830ea22da989eb345dfd08e5b9fb8e7`
-- Patcheado: SHA-256 `f285926cf36f427067e011f214a23ac84abb7fe3002ffe60f0863b720e8b11d4`
+- Build A (original ZIP): SHA-256 `f285926cf36f427067e011f214a23ac84abb7fe3002ffe60f0863b720e8b11d4`
+- Build B (current script output and ZIP): SHA-256 `fe4b52dec69a940c349184ca3e7303bc765e0fe39f95d8fe4ffd85ab76b89490`
 - Script reproduzível: `gc2wiimote-classic-fix.py` (confere o SHA do
   original antes de aplicar; modo `--id-only` gera variante de mesmo
   tamanho só com o ID corrigido, que NÃO faz os botões funcionarem).
@@ -40,6 +40,8 @@ O bt.bin é um ELF ARM big-endian; texto em VA `0x138b0000`
   (botões Classic são ativos em 0) numa palavra inicializada em `0xffff`.
   Tabela de máscaras no fim da cave, na ordem DU DD DR DL A B X Y RA LA
   RD LD Plus Minus Home.
+- Build B corrects the swapped masks from Build A: Plus = `0x0400`,
+  HOME = `0x0800`.
 - `CC R/L analog` pressionado ⇒ RT/LT = 31 (fundo de curso);
   `CC R/L digital` aciona BRT/BLT **e** BZR/BZL (o mapa não tem campos
   ZL/ZR separados).
@@ -61,11 +63,12 @@ Executando o construtor real (`0x138b2180`) no Unicorn:
 - `SetExtension(2)` grava ID `0000a4200101`; `SetExtension(1)` mantém
   `0000a4200000`.
 
+## Hardware validation
+
+See the [hardware retest results](TESTE-HARDWARE.md#hardware-retest-2026-12-20)
+for the Brawl Plus/HOME comparison and the findings from all four games.
+
 ## Limitações honestas
-- **Não testado em Wii físico.** O risco principal é o loader do Hiidra
-  não aceitar o segmento de texto expandido/arquivo maior; se o jogo não
-  abrir ou o GC2Wiimote parar de vez, reverta (abaixo) e use a variante
-  `--id-only` só como diagnóstico.
 - Só formato de dados 0x01 (6 bytes). Jogos que pedem formato 0x02/0x03
   (Classic Pro) não são tratados — a maioria usa 0x01.
 - Calibração da extensão (registros `0x20..`) continua a genérica que o
@@ -78,9 +81,10 @@ Executando o construtor real (`0x138b2180`) no Unicorn:
 1. No USB, faça backup de `rvloader/Hiidra/modules/bt.bin`
    (ex.: renomeie para `bt.bin.orig`).
 2. Copie `bt-classic-fix.bin` para `rvloader/Hiidra/modules/bt.bin`.
-3. No RVLoader, num jogo com suporte a Classic (ex.: VC de SNES ou
-   Mario Kart Wii): B → Bluetooth = No, GC2Wiimote = Yes → Configure:
-   extensão Classic, mapeamento completo, salvar com Start.
+3. In RVLoader, choose a game that supports Classic Controller but does not
+   read the GameCube controller natively (e.g. Xenoblade Chronicles). Press
+   B, set Bluetooth = No and GC2Wiimote = Yes, then configure the Classic
+   extension, map the controls, and save with Start.
 4. Abra o jogo e teste D-pad, A/B/X/Y, sticks e L/R.
 
 ## Como reverter

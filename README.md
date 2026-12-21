@@ -29,6 +29,11 @@ The script aborts if the hash does not match.
 python3 gc2wiimote-classic-fix.py bt.bin bt-classic-fix.bin
 ```
 
+The script output (SHA-256
+`fe4b52dec69a940c349184ca3e7303bc765e0fe39f95d8fe4ffd85ab76b89490`) is the
+same `bt.bin` shipped in `RVLoader_v2.1-CC-Fixed.zip`. Earlier copies of the
+zip (SHA-256 `f285926c…`) had the Classic Plus and HOME buttons swapped.
+
 Then, on the USB drive:
 
 1. Back up `rvloader/Hiidra/modules/bt.bin` (e.g. rename it to `bt.bin.orig`).
@@ -53,6 +58,33 @@ will not work — diagnostic only).
 - **Confirmed on real hardware on 2026-12-17**: on a standard (unmodified
   hardware) Wii running RVLoader v2.1, a GameCube controller in Classic
   mode worked in COD after applying this patch.
+- **Retested on real hardware on 2026-12-20** (Bluetooth = No,
+  GC2Wiimote = Yes, extension = Classic):
+  - **Super Smash Bros. Brawl:** the original build sent HOME for Classic
+    Plus and Plus for Classic HOME. With the corrected build, Start mapped
+    to Plus paused the game and Z+Start mapped to HOME opened the HOME Menu.
+  - **Xenoblade Chronicles:** worked without issues.
+  - **Monster Hunter Tri:** the controller was recognized and responded;
+    not every button and stick was checked.
+  - **The Last Story:** shows "Communications with the Wii Remote have
+    been interrupted" with PADRead Auto or Bypass. Stock v2.1 fails the same
+    way in Nunchuk mode, so this is not a regression from this patch.
+
+## Known issues
+
+- **Games that also read the GameCube pad** (e.g. Brawl) see the same pad
+  twice: once as a native GameCube controller and once as the virtual
+  Classic Controller. PADRead Redirect did not stop it. Turn GC2Wiimote off
+  for those games.
+- **HOME Menu cursor:** with the virtual Classic Controller, the cursor
+  snaps back to the center of the screen when the stick is released. A
+  real Classic Controller keeps the cursor in place unless a Wii Remote
+  pointer is active, so the virtual Wii Remote pointer appears to take over
+  on release. No gameplay impact was seen.
+- **Mapping labels:** in the RVLoader GC2Wiimote screen, `CC R/L analog`
+  is a full press of the L/R triggers, while `CC R/L digital` presses the
+  L/R click **and** ZL/ZR together (the map has no separate ZL/ZR fields).
+  The mapping also has to be set up separately for each game.
 
 ## Limitations
 
@@ -61,5 +93,5 @@ will not work — diagnostic only).
 - Analog triggers are all-or-nothing (0 or full).
 - Player 2, tilt and MotionPlus remain unsupported, as in stock v2.1.
 
-This repository distributes only the patch script and the technical
-reports — not the `bt.bin` binary itself. Apply it to your own copy.
+The patch script lets you build `bt.bin` from your own copy of v2.1; the
+release zip includes the already-patched file.

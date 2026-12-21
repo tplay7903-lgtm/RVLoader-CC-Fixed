@@ -15,3 +15,24 @@
   completo salvo com Start e Bluetooth = No.
 
 Confirmação do Hyuk na conversa em 2026-12-17: "O COD TA FUNCIONANDO 😭"
+
+# Hardware retest (2026-12-20)
+
+- **Patch:** Build B (Plus/HOME corrected), SHA-256
+  `fe4b52dec69a940c349184ca3e7303bc765e0fe39f95d8fe4ffd85ab76b89490`,
+  compared with the original patch above (Build A). Bluetooth = No,
+  GC2Wiimote = Yes, extension = Classic.
+- **Super Smash Bros. Brawl:** On Build A, Start (mapped to Plus) opened
+  the HOME Menu, and Z+Start (mapped to HOME) acted as Plus. On Build B,
+  Start paused the game and Z+Start opened the HOME Menu. The same pad
+  appeared as both a native GameCube controller and a virtual Classic
+  Controller, even with PADRead set to Redirect.
+- **Xenoblade Chronicles:** No controller issues observed.
+- **Monster Hunter Tri:** Controls appeared to respond, but Start had no
+  visible effect on the screen tested. Full mapping verification is pending.
+- **The Last Story:** Wii Remote communication failed with PADRead set to
+  Auto or Bypass. Stock v2.1 also failed in Nunchuk mode, so the disconnect
+  was not specific to the Classic patch.
+- **HOME Menu:** The virtual controller cursor snapped to center on stick
+  release. A real Classic Controller's cursor stayed in place with the
+  Wii Remote pointer inactive. No snap-back was seen during Brawl gameplay.
